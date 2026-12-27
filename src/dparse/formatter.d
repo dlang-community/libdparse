@@ -4410,4 +4410,6 @@ z /// Documentation for z
     testFormatNode!(VariableDeclaration)("auto x = iq{ $(b) is $(b)!};");
     testFormatNode!(VariableDeclaration)("auto x = iq{{$('$')}};");
     testFormatNode!(AlignAttribute)(`align(default) struct S {}`, `align(default)`);
+    testFormatNode!(VariableDeclaration)(`int a = int.max;`);
+    testFormatNode!(VariableDeclaration)(`int a = int(5);`);
 }
