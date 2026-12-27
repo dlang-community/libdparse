@@ -2938,6 +2938,8 @@ final class PrimaryExpression : ExpressionNode
 
     IdType builtinType() inout @property @safe nothrow @nogc pure
     {
+        if (basicType != tok!"")
+            return basicType.type;
         if (type)
             if (auto t2 = type.type2)
                 return t2.builtinType ? t2.builtinType : IdType.init;

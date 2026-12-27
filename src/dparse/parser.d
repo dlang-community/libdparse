@@ -5940,7 +5940,10 @@ class Parser
             }
         foreach (B; BasicTypes) { case B: }
         {
-            node.type = parseType();
+            if (peekIs(tok!".") || peekIs(tok!"("))
+                node.basicType = advance();
+            else
+                node.type = parseType();
             if (currentIs(tok!"."))
             {
                 advance();
