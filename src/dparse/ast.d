@@ -4106,6 +4106,24 @@ unittest // issue #520
     t.visit(m);
 }
 
+unittest // incomplete code at the end used to read past the last token
+{
+    import dparse.lexer, dparse.parser, dparse.rollback_allocator;
+
+    static void shut(string, size_t, size_t, string, bool) {}
+
+    foreach (src; ["alias f = delegate", "@A(1)", "enum e = is(int == ",
+        "auto b = function auto", "auto b = function auto(;", "auto b = function auto(}",
+        "enum a(T) = !is(T :"])
+    {
+        RollbackAllocator ra;
+        LexerConfig cf;
+        auto ca = StringCache(StringCache.defaultBucketCount);
+        Module m = parseModule(getTokensForParser(cast(ubyte[]) src.dup, cf, &ca), "", &ra, &shut);
+        assert(m !is null);
+    }
+}
+
 unittest // issue #398: Support extern(C++, <string expressions...>)
 {
     import dparse.lexer : LexerConfig;
