@@ -1594,6 +1594,11 @@ private pure nothrow @safe:
         mixin (tokenStart);
         range.index += 2;
         range.column += 2;
+        if (range.empty)
+        {
+            error(token, "Error: `\"` expected to end delimited string literal");
+            return;
+        }
         ubyte open;
         ubyte close;
         switch (range.bytes[range.index])
@@ -1645,7 +1650,7 @@ private pure nothrow @safe:
                 range.popFront();
                 if (depth <= 0)
                 {
-                    if (range.bytes[range.index] == '"')
+                    if (!range.empty && range.bytes[range.index] == '"')
                     {
                         range.popFront();
                     }
@@ -1960,7 +1965,7 @@ private pure nothrow @safe:
         }
         else if (range.bytes[range.index] & 0x80)
         {
-            while (range.bytes[range.index] & 0x80)
+            while (!range.empty && range.bytes[range.index] & 0x80)
                 range.popFront();
         }
         else
@@ -2932,4 +2937,17 @@ unittest
              == "SSS......$(iiiii)E", test(`iq{I {} $$(money)}`));
 
     // dfmt on
+}
+
+unittest // code that ends in an unfinished literal used to read past its end
+{
+    foreach (source; [`q"`, `q"(a)`, `q"[a]`, `'`, "'\u044E"])
+    {
+        LexerConfig config;
+        auto cache = StringCache(StringCache.defaultBucketCount);
+        auto lexer = DLexer(cast(const(ubyte)[]) source, config, &cache);
+        while (!lexer.empty)
+            lexer.popFront();
+        assert(lexer.messages.length, source);
+    }
 }

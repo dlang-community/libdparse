@@ -9208,11 +9208,11 @@ protected: final:
     }
 
     /**
-     * Returns: the _current token
+     * Returns: the _current token, or `Token.init` if there are no more tokens
      */
     Token current() const pure nothrow @safe @nogc @property
     {
-        return tokens[index];
+        return index < tokens.length ? tokens[index] : Token.init;
     }
 
     /**
@@ -9224,11 +9224,12 @@ protected: final:
     }
 
     /**
-     * Advances to the next token and returns the current token
+     * Advances to the next token and returns the current token, or
+     * `Token.init` if there are no more tokens
      */
     Token advance() pure nothrow @nogc @safe
     {
-        return tokens[index++];
+        return index < tokens.length ? tokens[index++] : Token.init;
     }
 
     /**
